@@ -1,0 +1,10 @@
+{
+  "name": "ExplainVocab AI — Học Từ Vựng Chuẩn Khoa Học",
+  "short_name": "ExplainVocab",
+  "description": "Lưu từ 1 chạm từ iPhone & Web, học theo FSRS Thời điểm vàng, giải thích cho AI (Feynman) và thử thách 5 từ mỗi ngày.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F5",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary"
+}
