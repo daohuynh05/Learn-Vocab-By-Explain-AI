@@ -11,21 +11,21 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+  subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'ExplainVocab AI — Học Từ Vựng Bằng Giải Thích Với AI & FSRS',
+  title: 'ExplainVocab — Học từ vựng bằng giải thích với AI và FSRS',
   description:
-    'Lưu từ 1 chạm từ iPhone Shortcut & Browser Extension, ôn tập Thời điểm vàng FSRS, giải thích cho AI theo phương pháp Feynman và thử thách viết/nói 5 từ mỗi ngày.',
+    'Lưu từ 1 chạm từ iPhone Shortcut và Extension, ôn tập đúng Thời điểm vàng FSRS, giải thích lại cho AI và luyện viết/nói 5 từ mỗi ngày.',
   manifest: '/manifest.json',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#059669',
+  themeColor: '#eef0f3',
 };
 
 export default function RootLayout({
@@ -34,7 +34,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${jetBrainsMono.variable}`}>
+    <html
+      lang="vi"
+      data-type="software"
+      data-radius="soft"
+      data-buttons="solid"
+      data-motion="on"
+      className={`${beVietnamPro.variable} ${jetBrainsMono.variable}`}
+    >
       <body>
         <AppShell>{children}</AppShell>
       </body>

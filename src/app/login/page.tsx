@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { createBrowserSupabase } from '@/lib/supabase/client';
 
@@ -18,7 +18,7 @@ export default function LoginPage() {
     const supabase = createBrowserSupabase();
     if (!supabase) {
       setMsg(
-        'Ứng dụng đang chạy Local Demo Mode (chưa cấu hình Supabase). Bạn có thể vào học ngay không cần đăng nhập.'
+        'Ứng dụng đang chạy Local Mode (chưa cấu hình Supabase). Đang đưa bạn vào học ngay.'
       );
       router.push('/');
       return;
@@ -35,7 +35,7 @@ export default function LoginPage() {
       if (res.error) {
         setMsg(res.error.message);
       } else if (mode === 'signup') {
-        setMsg('Đăng ký thành công! Kiểm tra email để xác nhận hoặc đăng nhập ngay.');
+        setMsg('Đăng ký thành công. Kiểm tra email để xác nhận hoặc đăng nhập ngay.');
       } else {
         router.push('/');
         router.refresh();
@@ -46,70 +46,75 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto pt-8 animate-soft-in">
-      <div className="surface-card p-6 sm:p-8 space-y-5">
-        <div className="text-center space-y-1.5">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--brand-emerald)] text-white mx-auto flex items-center justify-center">
-            <Sparkles className="w-6 h-6" />
-          </div>
-          <h1 className="text-xl font-bold text-[var(--ink-primary)]">
-            {mode === 'signin' ? 'Đăng nhập ExplainVocab AI' : 'Tạo tài khoản mới'}
+    <div className="max-w-[440px] mx-auto pt-8 ts-enter">
+      <div className="ts-card p-8 space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-[var(--p-ink)]">
+            {mode === 'signin' ? 'Đăng nhập tài khoản' : 'Tạo tài khoản mới'}
           </h1>
-          <p className="text-xs text-[var(--ink-muted)]">
-            Đồng bộ kho từ vựng giữa iPhone, Browser Extension và Web App
+          <p className="text-[15px] text-[var(--p-muted)]">
+            Đồng bộ kho từ vựng giữa iPhone, Extension và trình duyệt.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <label className="block space-y-1 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Email</span>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="auth-email" className="block text-[14px] font-medium text-[var(--p-ink)]">
+              Email
+            </label>
             <input
+              id="auth-email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="input-clean w-full px-3.5 py-2.5 text-sm font-normal"
+              className="ts-input w-full px-3.5"
             />
-          </label>
-          <label className="block space-y-1 text-xs font-semibold text-[var(--ink-secondary)]">
-            <span>Mật khẩu</span>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="auth-password" className="block text-[14px] font-medium text-[var(--p-ink)]">
+              Mật khẩu
+            </label>
             <input
+              id="auth-password"
               type="password"
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Tối thiểu 6 ký tự"
-              className="input-clean w-full px-3.5 py-2.5 text-sm font-normal"
+              className="ts-input w-full px-3.5"
             />
-          </label>
+          </div>
 
           {msg ? (
-            <p className="text-xs bg-[var(--bg-subtle)] text-[var(--ink-primary)] p-3 rounded-xl">
+            <p role="status" className="text-[14px] ts-panel p-3.5 text-[var(--p-ink)]">
               {msg}
             </p>
           ) : null}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-2.5 text-sm"
-          >
-            {loading
-              ? 'Đang xử lý...'
-              : mode === 'signin'
-                ? 'Đăng nhập'
-                : 'Đăng ký miễn phí'}
+          <button type="submit" disabled={loading} className="ts-btn ts-btn-primary w-full">
+            <span>
+              {loading
+                ? 'Đang xử lý...'
+                : mode === 'signin'
+                  ? 'Đăng nhập'
+                  : 'Đăng ký miễn phí'}
+            </span>
+            <ArrowRight className="w-4 h-4 m-arrow" aria-hidden="true" />
           </button>
         </form>
 
-        <div className="text-center text-xs text-[var(--ink-muted)]">
+        <div className="pt-2 border-t border-[var(--p-hairline)] text-[14px] text-[var(--p-muted)]">
           {mode === 'signin' ? (
             <button
               type="button"
               onClick={() => setMode('signup')}
-              className="text-[var(--brand-emerald-dark)] font-semibold hover:underline"
+              className="ts-link cursor-pointer"
             >
               Chưa có tài khoản? Đăng ký ngay
             </button>
@@ -117,7 +122,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setMode('signin')}
-              className="text-[var(--brand-emerald-dark)] font-semibold hover:underline"
+              className="ts-link cursor-pointer"
             >
               Đã có tài khoản? Quay lại đăng nhập
             </button>

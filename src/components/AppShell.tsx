@@ -3,21 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  ArrowRight,
   BookOpen,
   Flame,
   LayoutDashboard,
   Library,
   Settings,
-  Sparkles,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Tổng quan', icon: LayoutDashboard },
-  { href: '/study', label: 'Học ngay', icon: BookOpen },
-  { href: '/daily', label: 'Thử thách 5 từ', icon: Flame },
-  { href: '/vocab', label: 'Kho từ vựng', icon: Library },
-  { href: '/settings', label: 'Cài đặt', icon: Settings },
+  { href: '/', label: 'Tổng quan', mobileLabel: 'Tổng quan', icon: LayoutDashboard },
+  { href: '/study', label: 'Phòng học', mobileLabel: 'Phòng học', icon: BookOpen },
+  { href: '/daily', label: 'Thử thách 5 từ', mobileLabel: 'Daily 5', icon: Flame },
+  { href: '/vocab', label: 'Kho từ', mobileLabel: 'Kho từ', icon: Library },
+  { href: '/settings', label: 'Cài đặt', mobileLabel: 'Cài đặt', icon: Settings },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -25,68 +25,69 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex flex-col">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-9 h-9 rounded-xl bg-[var(--brand-emerald)] text-white flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
-              <Sparkles className="w-5 h-5" />
+      {/* Fixed opaque hairline header per taste-skill system.md */}
+      <header className="sticky top-0 z-30 h-[72px] bg-[var(--p-bg)] border-b border-[var(--p-hairline)] flex items-center">
+        <div className="ts-wrap flex items-center justify-between gap-6">
+          <a href="#top" className="skip-link">
+            Bỏ qua tới nội dung chính
+          </a>
+
+          <Link href="/" className="flex items-center gap-3 shrink-0 group">
+            {/* Designed geometric brand mark (ring + cobalt node) */}
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <rect width="28" height="28" rx="8" fill="#0b0c0e" />
+              <circle cx="12" cy="14" r="5.5" stroke="#eef0f3" strokeWidth="2" />
+              <circle cx="20.5" cy="14" r="2.5" fill="#1f2de6" />
+            </svg>
+            <span className="text-[18px] font-semibold tracking-[-0.03em] text-[var(--p-ink)]">
+              ExplainVocab
             </span>
-            <div className="leading-tight">
-              <span className="font-bold text-[15px] tracking-tight text-[var(--ink-primary)] block">
-                ExplainVocab AI
-              </span>
-              <span className="text-[11px] font-medium text-[var(--ink-muted)] block">
-                FSRS · Feynman · Daily 5
-              </span>
-            </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+          {/* Desktop Navigation — plain words with drawn underline + 2px active bar */}
+          <nav className="hidden md:flex items-center gap-6" aria-label="Điều hướng chính">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const active =
                 item.href === '/'
                   ? pathname === '/'
                   : pathname.startsWith(item.href);
-
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[var(--brand-emerald-soft)] text-[var(--brand-emerald-dark)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]'
-                  }`}
+                  aria-current={active ? 'page' : undefined}
+                  className="ts-nav-link"
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          <Link
-            href="/study"
-            className="btn-primary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span className="hidden sm:inline">Ôn Thời điểm vàng</span>
+          {/* Single Primary CTA */}
+          <Link href="/study" className="ts-btn ts-btn-primary">
+            <span className="hidden sm:inline">Ôn tập ngay</span>
             <span className="sm:hidden">Học</span>
+            <ArrowRight className="w-4 h-4 m-arrow" aria-hidden="true" />
           </Link>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-6 pb-24 md:pb-12">
+      {/* Main Content */}
+      <main id="top" className="flex-1 ts-wrap pt-8 sm:pt-10 pb-28 md:pb-16">
         {children}
       </main>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Action Bar (opaque ground + 1px top hairline + 44px tap targets) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md px-2 py-1.5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--p-card)] border-t border-[var(--p-hairline)] px-2 py-1.5"
         aria-label="Điều hướng di động"
       >
         <div className="grid grid-cols-5 gap-1">
@@ -100,14 +101,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`min-h-[46px] flex flex-col items-center justify-center rounded-lg text-[11px] font-medium transition-colors ${
                   active
-                    ? 'text-[var(--brand-emerald-dark)] bg-[var(--brand-emerald-soft)]'
-                    : 'text-[var(--ink-muted)]'
+                    ? 'text-[var(--p-accent)]'
+                    : 'text-[var(--p-muted)]'
                 }`}
               >
-                <Icon className="w-4 h-4 mb-0.5" />
-                <span className="truncate max-w-full px-1">{item.label}</span>
+                <Icon className="w-4 h-4 mb-1" aria-hidden="true" />
+                <span className="truncate max-w-full px-1">{item.mobileLabel}</span>
               </Link>
             );
           })}

@@ -1,16 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  CheckCircle2,
-  Circle,
-  Flame,
-  Mic,
-  PenLine,
-  RefreshCw,
-  Send,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Mic, PenLine, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { PronounceButton } from '@/components/PronounceButton';
 import { VoiceRecorderInput } from '@/components/VoiceRecorderInput';
@@ -46,7 +37,7 @@ export default function DailyChallengePage() {
         setToday(json.today);
         setHistory(json.history || []);
         setProviderHint(
-          `${json.settings?.aiProvider || 'gemini'} (${json.settings?.aiModel || 'gemini-2.5-flash'})`
+          `${json.settings?.aiProvider || 'gemini'} · ${json.settings?.aiModel || 'gemini-2.5-flash'}`
         );
         if (json.today?.submissionText) {
           setText(json.today.submissionText);
@@ -121,22 +112,23 @@ export default function DailyChallengePage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto space-y-4 animate-pulse">
-        <div className="h-32 rounded-2xl bg-[var(--bg-subtle)]" />
-        <div className="h-72 rounded-2xl bg-[var(--bg-subtle)]" />
+      <div className="max-w-[820px] mx-auto space-y-5 animate-pulse">
+        <div className="h-36 rounded-[20px] bg-[var(--p-surface)]" />
+        <div className="h-72 rounded-[20px] bg-[var(--p-surface)]" />
       </div>
     );
   }
 
   if (!today || !today.words?.length) {
     return (
-      <div className="max-w-xl mx-auto surface-card p-8 text-center space-y-4">
-        <h1 className="text-xl font-bold">Chưa đủ từ vựng để tạo thử thách hôm nay</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">
-          Hãy thêm vài từ vào kho hoặc nạp 1 bộ từ mẫu trong Kho từ vựng.
+      <div className="max-w-[560px] mx-auto ts-card p-8 text-center space-y-4">
+        <h1 className="text-[24px] font-semibold">Chưa có từ để tạo thử thách hôm nay</h1>
+        <p className="text-[16px] text-[var(--c-text)]">
+          Thêm vài từ vào kho hoặc nạp một bộ từ mẫu trong Kho từ vựng.
         </p>
-        <Link href="/vocab" className="btn-primary px-5 py-2.5 text-sm inline-block">
-          Đi tới Kho từ vựng
+        <Link href="/vocab" className="ts-btn ts-btn-primary">
+          <span>Đi tới kho từ</span>
+          <ArrowRight className="w-4 h-4 m-arrow" aria-hidden="true" />
         </Link>
       </div>
     );
@@ -146,72 +138,73 @@ export default function DailyChallengePage() {
   const hitCount = words.filter((w) => checkWordUsedInText(text, w.term)).length;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-soft-in">
+    <div className="max-w-[820px] mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 ts-enter">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-amber)] mb-1">
-            <Flame className="w-4 h-4" />
-            <span>DAILY CHALLENGE · {today.challengeDate}</span>
-          </div>
-          <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-            Thử thách {words.length} từ hôm nay
-          </h1>
-          <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-            AI đang dùng: <strong className="text-[var(--ink-primary)]">{providerHint}</strong> · Tự
-            động cộng điểm FSRS khi hoàn thành
+          <p className="font-mono-code text-[13px] text-[var(--p-muted)]">
+            {today.challengeDate} · {providerHint}
           </p>
+          <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] mt-1">
+            Thử thách {words.length} từ hôm nay.{' '}
+            <span className="text-[var(--p-muted)] font-normal">
+              Viết hoặc nói để nhớ sâu.
+            </span>
+          </h1>
         </div>
 
         <button
           type="button"
           disabled={regenerating}
-          onClick={handleRegenerate}
-          className="btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5 self-start"
+          onClick={() => void handleRegenerate()}
+          className="ts-btn ts-btn-secondary ts-btn-sm self-start"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`} />
-          <span>Làm mới bộ từ</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <span>Đổi bộ từ</span>
         </button>
       </div>
 
-      {/* Live Word Coverage Tracker */}
-      <section className="surface-card p-5 space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-[var(--ink-primary)]">
-            Danh sách từ bắt buộc ({hitCount}/{words.length} đã xuất hiện trong bài)
+      {/* Live Coverage Checklist */}
+      <section className="ts-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[18px] font-medium text-[var(--p-ink)]">
+            Bộ từ bắt buộc ({hitCount}/{words.length})
           </h2>
-          <span className="text-xs font-semibold text-[var(--brand-emerald-dark)]">
-            {hitCount === words.length ? 'Đủ bộ từ rồi!' : 'Tự động tích xanh khi bạn gõ/nói'}
+          <span className="text-[14px] font-medium text-[var(--p-accent)]">
+            {hitCount === words.length ? 'Đã dùng đủ toàn bộ từ' : 'Tự động đánh dấu khi xuất hiện trong bài'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {words.map((w) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {words.map((w, idx) => {
             const matched = checkWordUsedInText(text, w.term);
+            const spanFull = words.length % 2 === 1 && idx === words.length - 1;
             return (
               <div
                 key={w.id}
-                className={`p-3 rounded-xl border transition-all flex items-start justify-between gap-2 ${
+                className={`p-4 rounded-[var(--r-md)] border transition-colors flex items-start justify-between gap-3 ${
+                  spanFull ? 'sm:col-span-2' : ''
+                } ${
                   matched
-                    ? 'border-[var(--brand-emerald)] bg-[var(--brand-emerald-soft)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
+                    ? 'border-[var(--s-ok-border)] bg-[var(--s-ok-bg)]'
+                    : 'border-[var(--p-hairline)] bg-[var(--p-surface-soft)]'
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     {matched ? (
-                      <CheckCircle2 className="w-4 h-4 text-[var(--brand-emerald)] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--s-ok)] shrink-0" aria-hidden="true" />
                     ) : (
-                      <Circle className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                      <Circle className="w-4 h-4 text-[var(--p-muted)] shrink-0" aria-hidden="true" />
                     )}
-                    <span className="font-bold text-sm text-[var(--ink-primary)]">{w.term}</span>
+                    <span className="font-semibold text-[16px] text-[var(--p-ink)]">{w.term}</span>
                     {w.ipa ? (
-                      <span className="font-mono-code text-[11px] text-[var(--ink-muted)]">
+                      <span className="font-mono-code text-[12px] text-[var(--p-muted)]">
                         {w.ipa}
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xs text-[var(--ink-secondary)] mt-1 line-clamp-1 pl-5.5">
+                  <p className="text-[14px] text-[var(--c-text)] mt-1 pl-6 line-clamp-1">
                     {w.meaningVi || w.meaningEn}
                   </p>
                 </div>
@@ -222,48 +215,50 @@ export default function DailyChallengePage() {
         </div>
 
         {today.suggestedPrompts.length > 0 ? (
-          <div className="surface-subtle p-3.5 space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
-              Gợi ý ý tưởng để viết/nói nhanh hơn
+          <div className="ts-panel p-4 border-l-2 border-[var(--p-ink)]">
+            <span className="text-[13px] font-medium text-[var(--p-muted)] block mb-1">
+              Gợi ý chủ đề
             </span>
-            <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
-              {today.suggestedPrompts[0]}
-            </p>
+            <p className="text-[15px] text-[var(--p-ink)]">{today.suggestedPrompts[0]}</p>
           </div>
         ) : null}
       </section>
 
-      {/* Submission Form (Writing / Speaking Tabs) */}
-      <form onSubmit={handleSubmit} className="surface-card p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+      {/* Writing / Speaking Form */}
+      <form onSubmit={handleSubmit} className="ts-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" className="inline-flex p-1 rounded-[var(--r-md)] bg-[var(--p-surface)]">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'writing'}
               onClick={() => setMode('writing')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[38px] px-4 rounded-[var(--r-sm)] text-[14px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 mode === 'writing'
-                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
-                  : 'text-[var(--ink-secondary)]'
+                  ? 'bg-[var(--p-ink)] text-[var(--p-inv-ink)]'
+                  : 'text-[var(--p-muted)] hover:text-[var(--p-ink)]'
               }`}
             >
-              <PenLine className="w-3.5 h-3.5" />
-              <span>Viết bài (Writing)</span>
+              <PenLine className="w-4 h-4" aria-hidden="true" />
+              <span>Viết đoạn văn</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'speaking'}
               onClick={() => setMode('speaking')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[38px] px-4 rounded-[var(--r-sm)] text-[14px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 mode === 'speaking'
-                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
-                  : 'text-[var(--ink-secondary)]'
+                  ? 'bg-[var(--p-ink)] text-[var(--p-inv-ink)]'
+                  : 'text-[var(--p-muted)] hover:text-[var(--p-ink)]'
               }`}
             >
-              <Mic className="w-3.5 h-3.5" />
-              <span>Nói thu âm (Speaking)</span>
+              <Mic className="w-4 h-4" aria-hidden="true" />
+              <span>Thu âm bài nói</span>
             </button>
           </div>
 
-          <span className="text-xs text-[var(--ink-muted)]">
+          <span className="font-mono-code text-[13px] text-[var(--p-muted)]">
             {text.trim() ? `${text.trim().split(/\s+/).length} từ` : '0 từ'}
           </span>
         </div>
@@ -277,80 +272,83 @@ export default function DailyChallengePage() {
           />
         ) : null}
 
-        <textarea
-          rows={6}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={
-            mode === 'speaking'
-              ? 'Bấm "Bắt đầu thu âm" ở trên để nói bằng tiếng Anh (bạn có thể chỉnh sửa lại transcript tại đây trước khi nộp)...'
-              : `Viết một đoạn văn ngắn bằng tiếng Anh (60–150 từ) sử dụng tự nhiên đủ ${words.length} từ trên...`
-          }
-          className="input-clean w-full p-4 text-sm leading-relaxed"
-        />
+        <div className="space-y-1.5">
+          <label htmlFor="daily-submission-input" className="block text-[14px] font-medium text-[var(--p-ink)]">
+            {mode === 'speaking' ? 'Bản ghi lời nói (có thể chỉnh sửa trước khi nộp)' : 'Bài viết tiếng Anh của bạn'}
+          </label>
+          <textarea
+            id="daily-submission-input"
+            rows={6}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={
+              mode === 'speaking'
+                ? 'Bấm "Bắt đầu thu âm" phía trên để nói bằng tiếng Anh...'
+                : `Viết đoạn văn ngắn 60–150 từ bằng tiếng Anh sử dụng tự nhiên đủ ${words.length} từ trên...`
+            }
+            className="ts-input w-full p-4 min-h-[168px] leading-relaxed"
+          />
+        </div>
 
         {errorMsg ? (
-          <p className="text-xs font-medium text-[var(--brand-rose)] bg-[var(--brand-rose-soft)] px-3.5 py-2.5 rounded-xl">
+          <p className="text-[14px] font-medium text-[var(--s-err)] bg-[var(--s-err-bg)] border border-[var(--s-err-border)] px-4 py-3 rounded-[var(--r-md)]">
             {errorMsg}
           </p>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-[var(--ink-muted)]">
-            Nhắc học hằng ngày được cài trong{' '}
-            <Link href="/settings" className="text-[var(--brand-emerald-dark)] underline">
-              Cài đặt Telegram / Webhook
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+          <p className="text-[14px] text-[var(--p-muted)]">
+            Lịch gửi 5 từ hằng ngày cài tại{' '}
+            <Link href="/settings" className="ts-link">
+              Cài đặt Telegram và Webhook
             </Link>
           </p>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-primary px-6 py-2.5 text-sm inline-flex items-center gap-2"
-          >
-            <Send className="w-4 h-4" />
-            <span>{submitting ? 'AI đang chấm bài...' : 'Nộp bài & AI chấm điểm'}</span>
+          <button type="submit" disabled={submitting} className="ts-btn ts-btn-primary">
+            <span>{submitting ? 'AI đang chấm bài...' : 'Nộp bài cho AI chấm'}</span>
+            <ArrowRight className="w-4 h-4 m-arrow" aria-hidden="true" />
           </button>
         </div>
       </form>
 
-      {/* AI Evaluation Result */}
+      {/* AI Evaluation Card */}
       {evaluation ? (
-        <section className="surface-card p-6 space-y-5 animate-soft-in">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--brand-emerald-dark)] flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Kết quả chấm từ {evaluation.providerUsed}</span>
+        <section className="ts-card p-6 sm:p-8 space-y-6">
+          <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--p-hairline)]">
+            <div className="space-y-1">
+              <span className="font-mono-code text-[13px] text-[var(--p-muted)] block">
+                Kết quả chấm · {evaluation.providerUsed}
               </span>
-              <h2 className="text-lg font-bold text-[var(--ink-primary)] mt-0.5">
+              <h2 className="text-[20px] font-medium text-[var(--p-ink)] leading-snug">
                 {evaluation.summaryVi}
               </h2>
             </div>
-            <div className="shrink-0 w-16 h-16 rounded-2xl bg-[var(--brand-emerald-soft)] text-[var(--brand-emerald-dark)] flex flex-col items-center justify-center">
-              <span className="text-xl font-bold leading-none">{evaluation.overallScore}</span>
-              <span className="text-[10px] font-semibold">/100</span>
+            <div className="shrink-0 px-4 py-2.5 rounded-[var(--r-md)] bg-[var(--p-ink)] text-[var(--p-inv-ink)] text-center">
+              <span className="font-mono-code text-[24px] font-semibold leading-none block">
+                {evaluation.overallScore}
+              </span>
+              <span className="text-[11px] text-[var(--p-inv-muted)]">/100</span>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--ink-muted)]">
-              Kiểm tra từng từ mục tiêu
+          <div className="space-y-3">
+            <h3 className="text-[14px] font-medium text-[var(--p-muted)]">
+              Đánh giá từng từ mục tiêu
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {evaluation.usedWords.map((u) => (
                 <div
                   key={u.term}
-                  className={`p-3 rounded-xl border text-xs ${
+                  className={`p-4 rounded-[var(--r-md)] border ${
                     u.used && u.correctContext
-                      ? 'border-emerald-200 bg-[var(--brand-emerald-soft)] text-emerald-950'
+                      ? 'border-[var(--s-ok-border)] bg-[var(--s-ok-bg)]'
                       : u.used
-                        ? 'border-amber-200 bg-[var(--brand-amber-soft)] text-amber-950'
-                        : 'border-rose-200 bg-[var(--brand-rose-soft)] text-rose-950'
+                        ? 'border-[var(--s-warn-border)] bg-[var(--s-warn-bg)]'
+                        : 'border-[var(--s-err-border)] bg-[var(--s-err-bg)]'
                   }`}
                 >
-                  <div className="font-bold flex items-center justify-between">
+                  <div className="flex items-center justify-between text-[15px] font-semibold text-[var(--p-ink)]">
                     <span>{u.term}</span>
-                    <span>
+                    <span className="text-[13px] font-medium">
                       {u.used && u.correctContext
                         ? 'Chuẩn'
                         : u.used
@@ -358,24 +356,27 @@ export default function DailyChallengePage() {
                           : 'Chưa dùng'}
                     </span>
                   </div>
-                  <p className="mt-1 opacity-90">{u.note}</p>
+                  <p className="text-[14px] text-[var(--c-text)] mt-1">{u.note}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {evaluation.pronunciationNote ? (
-            <div className="p-3.5 rounded-xl bg-[var(--brand-sky-soft)] border border-sky-200 text-xs text-sky-950">
-              <strong>Nhận xét Speaking & Phát âm:</strong> {evaluation.pronunciationNote}
+            <div className="ts-panel p-4 border-l-2 border-[var(--p-accent)]">
+              <span className="text-[13px] font-medium text-[var(--p-muted)] block mb-1">
+                Nhận xét Speaking và phát âm
+              </span>
+              <p className="text-[15px] text-[var(--p-ink)]">{evaluation.pronunciationNote}</p>
             </div>
           ) : null}
 
           {evaluation.grammarFeedback.length > 0 ? (
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--ink-muted)]">
-                Góp ý ngữ pháp & collocation
+            <div className="space-y-2">
+              <h3 className="text-[14px] font-medium text-[var(--p-muted)]">
+                Góp ý ngữ pháp và collocation
               </h3>
-              <ul className="list-disc list-inside text-sm text-[var(--ink-secondary)] space-y-1">
+              <ul className="list-disc list-inside text-[15px] text-[var(--c-text)] space-y-1.5">
                 {evaluation.grammarFeedback.map((g, i) => (
                   <li key={i}>{g}</li>
                 ))}
@@ -383,43 +384,39 @@ export default function DailyChallengePage() {
             </div>
           ) : null}
 
-          <div className="surface-subtle p-4 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wide text-[var(--ink-muted)]">
+          <div className="ts-panel p-5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-[var(--p-muted)]">
                 Phiên bản nâng cấp chuẩn bản xứ
               </span>
               <PronounceButton text={evaluation.improvedVersion} label="Nghe bài mẫu" />
             </div>
-            <p className="text-sm text-[var(--ink-primary)] leading-relaxed">
+            <p className="text-[16px] text-[var(--p-ink)] leading-relaxed">
               {evaluation.improvedVersion}
             </p>
           </div>
         </section>
       ) : null}
 
-      {/* Past Challenges History */}
+      {/* History Hairline Directory */}
       {history.length > 1 ? (
-        <section className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[var(--ink-primary)]">Lịch sử thử thách gần đây</h2>
-          <div className="space-y-2">
-            {history.slice(0, 5).map((item) => (
+        <section className="ts-card p-6 sm:p-8 space-y-3">
+          <h2 className="text-[18px] font-medium text-[var(--p-ink)]">Lịch sử thử thách</h2>
+          <div>
+            {history.slice(0, 6).map((item) => (
               <div
                 key={item.id}
-                className="surface-card p-3.5 flex items-center justify-between gap-3 text-xs"
+                className="ts-row py-3.5 flex items-center justify-between gap-4 text-[14px]"
               >
-                <div>
-                  <span className="font-bold text-[var(--ink-primary)]">{item.challengeDate}</span>
-                  <span className="text-[var(--ink-muted)] ml-2">
-                    {item.words?.map((w) => w.term).join(' · ')}
+                <div className="min-w-0">
+                  <span className="font-mono-code font-medium text-[var(--p-ink)]">
+                    {item.challengeDate}
+                  </span>
+                  <span className="text-[var(--p-muted)] ml-3">
+                    {item.words?.map((w) => w.term).join(', ')}
                   </span>
                 </div>
-                <span
-                  className={`px-2.5 py-1 rounded-full font-semibold ${
-                    item.status === 'completed'
-                      ? 'bg-[var(--brand-emerald-soft)] text-[var(--brand-emerald-dark)]'
-                      : 'bg-[var(--bg-subtle)] text-[var(--ink-muted)]'
-                  }`}
-                >
+                <span className="font-mono-code font-medium text-[var(--p-ink)] shrink-0">
                   {item.status === 'completed' ? `${item.score ?? 0}/100` : 'Chưa nộp'}
                 </span>
               </div>

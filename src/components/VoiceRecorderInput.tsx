@@ -51,7 +51,6 @@ export function VoiceRecorderInput({
     chunksRef.current = [];
     setSeconds(0);
 
-    // 1. Start browser Web Speech API for live transcript (works with DeepSeek/OpenAI/Gemini)
     const w = window as unknown as {
       SpeechRecognition?: new () => BrowserSpeechRecognition;
       webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
@@ -81,10 +80,9 @@ export function VoiceRecorderInput({
         // Ignore if blocked
       }
     } else {
-      setHint('Trình duyệt chưa hỗ trợ Web Speech STT; bạn có thể vừa thu audio (cho Gemini) vừa sửa transcript bên dưới.');
+      setHint('Trình duyệt chưa hỗ trợ Web Speech STT; bạn có thể vừa thu audio cho Gemini vừa gõ bổ sung bên dưới.');
     }
 
-    // 2. Simultaneously capture raw audio via MediaRecorder for Gemini native multimodal grading
     try {
       if (navigator.mediaDevices?.getUserMedia) {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -115,7 +113,7 @@ export function VoiceRecorderInput({
         mediaRecorderRef.current = recorder;
       }
     } catch {
-      setHint('Không thể truy cập Microphone. Hãy cấp quyền Mic hoặc gõ câu trả lời trực tiếp.');
+      setHint('Không thể truy cập Microphone. Hãy cấp quyền Mic hoặc gõ trực tiếp.');
       return;
     }
 
@@ -152,32 +150,32 @@ export function VoiceRecorderInput({
   const ss = String(seconds % 60).padStart(2, '0');
 
   return (
-    <div className="surface-subtle p-3.5 flex flex-col gap-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+    <div className="ts-panel p-4 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {!recording ? (
             <button
               type="button"
               onClick={startRecording}
-              className="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+              className="ts-btn ts-btn-secondary ts-btn-sm"
             >
-              <Mic className="w-4 h-4" />
-              <span>Bắt đầu thu âm ({lang === 'en-US' ? 'EN' : 'VI'})</span>
+              <Mic className="w-4 h-4 text-[var(--p-accent)]" aria-hidden="true" />
+              <span>Bắt đầu thu âm ({lang === 'en-US' ? 'Tiếng Anh' : 'Tiếng Việt'})</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={stopRecording}
-              className="bg-[var(--brand-rose)] hover:bg-rose-700 text-white font-semibold rounded-[11px] px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+              className="ts-btn ts-btn-sm bg-[var(--s-err)] text-white border-transparent"
             >
-              <Square className="w-3.5 h-3.5 fill-current" />
+              <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
               <span>Dừng thu · {mm}:{ss}</span>
             </button>
           )}
-          <span className="text-xs text-[var(--ink-muted)]">
+          <span className="text-[13px] text-[var(--p-muted)]">
             {recording
-              ? 'Đang nghe & chuyển thành văn bản...'
-              : 'Hỗ trợ cả STT live (DeepSeek/OpenAI) & Audio gốc (Gemini)'}
+              ? 'Đang ghi âm và nhận diện văn bản trực tiếp...'
+              : 'Hỗ trợ STT trực tiếp (DeepSeek/OpenAI) và audio gốc (Gemini)'}
           </span>
         </div>
 
@@ -185,19 +183,17 @@ export function VoiceRecorderInput({
           <button
             type="button"
             onClick={clearAudio}
-            className="text-xs text-[var(--ink-muted)] hover:text-[var(--brand-rose)] inline-flex items-center gap-1"
+            className="text-[13px] font-medium text-[var(--p-muted)] hover:text-[var(--s-err)] inline-flex items-center gap-1 cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Xóa bản thu</span>
           </button>
         ) : null}
       </div>
 
-      {audioUrl && !recording ? (
-        <audio controls src={audioUrl} className="w-full h-9" />
-      ) : null}
+      {audioUrl && !recording ? <audio controls src={audioUrl} className="w-full h-10" /> : null}
 
-      {hint ? <p className="text-xs text-[var(--brand-amber)]">{hint}</p> : null}
+      {hint ? <p className="text-[13px] text-[var(--s-warn)]">{hint}</p> : null}
     </div>
   );
 }
