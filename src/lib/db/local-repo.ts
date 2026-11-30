@@ -30,7 +30,10 @@ interface LocalDbSchema {
   dictionaryCache: Record<string, DictionaryCacheEntry>;
 }
 
-const DB_FILE = path.join(process.cwd(), '.data', 'local-db.json');
+const DB_FILE =
+  process.env.VERCEL === '1'
+    ? path.join('/tmp', 'explain-vocab-local-db.json')
+    : path.join(process.cwd(), '.data', 'local-db.json');
 
 let writeChain: Promise<unknown> = Promise.resolve();
 
